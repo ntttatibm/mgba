@@ -77,14 +77,18 @@ void ARMHotplugAttach(struct ARMCore* cpu, size_t slot) {
 	if (slot >= cpu->numComponents) {
 		return;
 	}
-	cpu->components[slot]->init(cpu, cpu->components[slot]);
+	if (cpu->components[slot] != NULL && cpu->components[slot]->init != NULL) {
+		cpu->components[slot]->init(cpu, cpu->components[slot]);
+	}
 }
 
 void ARMHotplugDetach(struct ARMCore* cpu, size_t slot) {
 	if (slot >= cpu->numComponents) {
 		return;
 	}
-	cpu->components[slot]->deinit(cpu->components[slot]);
+	if (cpu->components[slot] != NULL && cpu->components[slot]->deinit != NULL) {
+		cpu->components[slot]->deinit(cpu->components[slot]);
+	}
 }
 
 void ARMReset(struct ARMCore* cpu) {

@@ -76,6 +76,7 @@ struct VFile* VFileFromFD(int fd) {
 
 	struct VFileFD* vfd = malloc(sizeof(struct VFileFD));
 	if (!vfd) {
+		close(fd);
 		return 0;
 	}
 

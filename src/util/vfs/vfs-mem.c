@@ -163,10 +163,14 @@ off_t _vfmSeek(struct VFile* vf, off_t offset, int whence) {
 		position = offset;
 		break;
 	case SEEK_CUR:
-		if (offset < 0 && ((vfm->offset < (size_t) -offset) || (offset == INT_MIN))) {
-			return -1;
+		if (offset < 0) {
+			if (offset == INT_MIN || vfm->offset < (size_t)(-offset)) {
+				return -1;
+			}
+			position = vfm->offset - (size_t)(-offset);
+		} else {
+			position = vfm->offset + offset;
 		}
-		position = vfm->offset + offset;
 		break;
 	case SEEK_END:
 		if (offset < 0 && ((vfm->size < (size_t) -offset) || (offset == INT_MIN))) {
@@ -198,10 +202,14 @@ off_t _vfmSeekExpanding(struct VFile* vf, off_t offset, int whence) {
 		position = offset;
 		break;
 	case SEEK_CUR:
-		if (offset < 0 && ((vfm->offset < (size_t) -offset) || (offset == INT_MIN))) {
-			return -1;
+		if (offset < 0) {
+			if (offset == INT_MIN || vfm->offset < (size_t)(-offset)) {
+				return -1;
+			}
+			position = vfm->offset - (size_t)(-offset);
+		} else {
+			position = vfm->offset + offset;
 		}
-		position = vfm->offset + offset;
 		break;
 	case SEEK_END:
 		if (offset < 0 && ((vfm->size < (size_t) -offset) || (offset == INT_MIN))) {
