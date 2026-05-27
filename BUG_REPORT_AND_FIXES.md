@@ -255,3 +255,96 @@ The mGBA codebase is generally well-structured, but there are several areas wher
 2. Fix file descriptor leak in VFileFromFD (HIGH)
 3. Fix integer overflow in VFS seek operations (MEDIUM)
 4. Add memory leak prevention in GBAMemoryInit (MEDIUM)
+
+---
+
+## Enhancement: RTC Timezone Support
+
+### Overview
+
+Added timezone-aware Real-Time Clock (RTC) support to mGBA. The existing RTC implementation only used UTC time via `time(0)`, which didn't account for user timezones. This enhancement allows games with RTC functionality to display correct local time.
+
+### Implementation
+
+**New Files Created:**
+1. `mgba/src/core/rtc-timezone.c` - Timezone-aware RTC implementation
+2. `mgba/include/mgba/core/rtc-timezone.h` - Public API header
+3. `mgba/RTC_TIMEZONE_GUIDE.md` - User documentation
+
+### Features
+
+1. **Automatic System Timezone Detection**
+   - Windows: Uses `GetTimeZoneInformation()` API
+   - POSIX: Uses `localtime_r()` and `gmtime_r()` with `tm_gmtoff`
+   - Automatically handles Daylight Saving Time (DST)
+
+2. **Manual Timezone Configuration**
+   - Named timezones (e.g., "Asia/Saigon", "America/New_York")
+   - Offset strings (e.g., "+07:00", "-05:00")
+   - Offset in seconds (e.g., 25200 for UTC+7)
+
+3. **Configuration File Integration**
+   ```ini
+   [rtc]
+   timezone=Asia/Saigon
+   # or
+   timezoneOffset=25200
+   ```
+
+### Supported Timezones
+
+Pre-configured named timezones include:
+- UTC, GMT
+- Asia: Tokyo, Saigon, Bangkok, Shanghai
+- Europe: London, Paris
+- America: New_York, Los_Angeles
+- Abbreviations: EST, PST, JST
+
+### API Usage
+
+```c
+#include <mgba/core/rtc-timezone.h>
+
+struct mRTCTimezoneSource rtc;
+mRTCTimezoneSourceInit(&rtc);
+
+// Set timezone
+mRTCTimezoneSourceSetTimezone(&rtc, "Asia/Saigon");
+
+// Or set offset
+mRTCTimezoneSourceSetOffset(&rtc, 25200); // UTC+7
+
+// Use with core
+mCoreSetRTC(core, &rtc.d);
+```
+
+### Benefits
+
+1. **User Experience**: Games display correct local time without manual adjustment
+2. **Accuracy**: Proper timezone handling including DST
+3. **Flexibility**: Multiple configuration methods
+4. **Compatibility**: Works with existing saves and games
+5. **Cross-Platform**: Full support on Windows, Linux, macOS, BSD
+
+### Affected Games
+
+Games that benefit from this enhancement:
+- Pokémon Gold, Silver, Crystal (GB)
+- Pokémon Ruby, Sapphire, Emerald (GBA)
+- Boktai series (GBA)
+- Any game using MBC3 RTC or similar hardware
+
+### Testing Recommendations
+
+1. Test with different timezone configurations
+2. Verify DST transitions work correctly
+3. Test on multiple platforms (Windows, Linux, macOS)
+4. Verify existing saves continue to work
+5. Test with games that use RTC functionality
+
+### Future Enhancements
+
+1. Add more named timezone mappings
+2. Integrate with system timezone database (`/usr/share/zoneinfo`)
+3. Add GUI configuration option
+4. Support for historical timezone data
